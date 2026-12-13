@@ -1,8 +1,11 @@
 FROM alpine:3.20
 
-# cloudflared is NOT baked in: it adds ~39MB to the image and the
-# platform uploads the whole image on every deploy. entrypoint.sh
-# downloads it at startup only when TUNNEL_TOKEN is set.
+ARG UUID
+ARG WS_PATH
+ENV UUID=$UUID \
+    WS_PATH=$WS_PATH \
+    PORT=3000
+
 RUN apk add --no-cache ca-certificates curl unzip nginx \
     && curl -fsSL -o /tmp/xray.zip \
        https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
@@ -15,8 +18,6 @@ COPY index.html /var/www/html/index.html
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# NexaCloud injects $PORT; 8080 is only a local default.
-ENV PORT=8080
-EXPOSE 8080
+EXPOSE 3000
 
 CMD ["/entrypoint.sh"]
